@@ -32,6 +32,20 @@ jobs:
       - name: Build Windows release
         run: flutter build windows --release
 
+      - name: Include Microsoft Visual C++ runtime installer
+        shell: pwsh
+        run: |
+          $release = "build/windows/x64/runner/Release"
+          Invoke-WebRequest `
+            -Uri "https://aka.ms/vs/17/release/vc_redist.x64.exe" `
+            -OutFile "$release/vc_redist.x64.exe"
+          @"
+          Yangon TV Windows prerequisite
+          
+          If Windows reports that vcruntime140_1.dll is missing, run vc_redist.x64.exe,
+          choose Install or Repair, then start ygntv_customer.exe again.
+          "@ | Set-Content "$release/INSTALL_VISUAL_C_PLUS_PLUS_RUNTIME.txt"
+
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
