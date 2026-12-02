@@ -1,0 +1,9 @@
+# Flutter Windows generated build files
+flutter/ephemeral/
+flutter/generated_plugins.cmake
+runner/GeneratedPluginRegistrant.cpp
+runner/GeneratedPluginRegistrant.h
+runner/CMakeFiles/
+runner/CMakeCache.txt
+runner/cmake_install.cmake
+runner/Makefile
