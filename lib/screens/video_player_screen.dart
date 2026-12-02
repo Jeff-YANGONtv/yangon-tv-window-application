@@ -312,7 +312,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     final duration = _duration.inSeconds;
     final position = _position.inSeconds;
     final sliderMax = duration > 0 ? duration.toDouble() : 1.0;
-    final sliderValue = position.toDouble().clamp(0, sliderMax);
+    final sliderValue = position.toDouble().clamp(0, sliderMax).toDouble();
     final videoParams = _player.state.videoParams;
     final aspectRatio = (videoParams.w ?? 0) > 0 && (videoParams.h ?? 0) > 0
         ? videoParams.w! / videoParams.h!
