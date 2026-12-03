@@ -927,10 +927,9 @@ class AuthService {
     return {
       'device_id': deviceId,
       'device_name': deviceName,
-      // Hostinger currently validates this field against the existing mobile
-      // value. Keep this server-compatible for every auth request, including
-      // Windows email sign-in/sign-up and social OAuth.
-      'platform': 'android_mobile',
+      // Keep the platform truthful while preserving the Android payload.
+      // The backend accepts both values after the Phase 2 compatibility fix.
+      'platform': Platform.isWindows ? 'windows_desktop' : 'android_mobile',
       'app_version': appVersion,
     };
   }
