@@ -14,6 +14,11 @@ This branch keeps the existing Flutter routes, screen hierarchy, API service con
 - Added a standard Flutter Windows runner scaffold and best-effort `SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE)` protection in `windows/runner/main.cpp`.
 - Kept Android MethodChannels unchanged for Android devices.
 
+
+### OAuth callback compatibility
+
+Windows and Android continue to use the existing `yangontv://oauth/complete` callback scheme. The Windows client does not introduce a localhost callback, so the existing backend and Google OAuth redirect configuration remain compatible with both platforms. The backend device payload distinguishes Windows with `platform=windows_desktop` while Android continues to send `platform=android_mobile`.
+
 ## Android-only code inventory and Windows replacements
 
 `MainActivity.kt` defines two channels:
