@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -585,7 +586,10 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen>
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final isDesktop =
+        Platform.isWindows && MediaQuery.sizeOf(context).width >= 1000;
+    return Scaffold(
     backgroundColor: ygntvBackground,
     appBar: AppBar(
       key: const ValueKey('customer-app-sticky-header'),
@@ -647,8 +651,28 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen>
         const SizedBox(width: 4),
       ],
     ),
-    body: SafeArea(top: false, child: _selectedView()),
-    bottomNavigationBar: NavigationBar(
+    body: SafeArea(
+      top: false,
+      child: isDesktop
+          ? Row(
+              children: [
+                _desktopNavigationRail(),
+                const VerticalDivider(width: 1, thickness: 1),
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1680),
+                      child: _selectedView(),
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : _selectedView(),
+    ),
+    bottomNavigationBar: isDesktop
+        ? null
+        : NavigationBar(
       height: 67,
       backgroundColor: const Color(0xFF111116),
       indicatorColor: ygntvRed.withValues(alpha: .18),
@@ -682,6 +706,43 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen>
         ),
       ],
     ),
+    );
+  }
+
+  Widget _desktopNavigationRail() => NavigationRail(
+    backgroundColor: const Color(0xFF111116),
+    indicatorColor: ygntvRed.withValues(alpha: .18),
+    selectedIndex: _selectedTab,
+    onDestinationSelected: (value) => setState(() => _selectedTab = value),
+    labelType: NavigationRailLabelType.all,
+    leading: const SizedBox(height: 12),
+    destinations: const [
+      NavigationRailDestination(
+        icon: Icon(Icons.home_outlined),
+        selectedIcon: Icon(Icons.home_rounded),
+        label: Text('Home'),
+      ),
+      NavigationRailDestination(
+        icon: Icon(Icons.movie_outlined),
+        selectedIcon: Icon(Icons.movie_rounded),
+        label: Text('Movies'),
+      ),
+      NavigationRailDestination(
+        icon: Icon(Icons.live_tv_outlined),
+        selectedIcon: Icon(Icons.live_tv_rounded),
+        label: Text('Series'),
+      ),
+      NavigationRailDestination(
+        icon: Icon(Icons.article_outlined),
+        selectedIcon: Icon(Icons.article_rounded),
+        label: Text('Blog'),
+      ),
+      NavigationRailDestination(
+        icon: Icon(Icons.person_outline_rounded),
+        selectedIcon: Icon(Icons.person_rounded),
+        label: Text('Account'),
+      ),
+    ],
   );
 
   Widget _selectedView() => switch (_selectedTab) {

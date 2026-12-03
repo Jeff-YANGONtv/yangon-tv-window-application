@@ -849,16 +849,9 @@ class AuthService {
 
   Future<AuthSession> _nativeOAuth(String provider) async {
     final device = await _devicePayload();
-    // The current Hostinger API validates this OAuth field against the
-    // existing mobile value and rejects `windows_desktop` with HTTP 422.
-    // Keep the Windows device metadata while using the server-compatible
-    // platform value until the backend adds a desktop platform option.
-    final oauthDevice = Platform.isWindows
-        ? {...device, 'platform': 'android_mobile'}
-        : device;
     final query = {
       'return_uri': _mobileReturnUri,
-      ...oauthDevice.map((key, value) => MapEntry(key, '$value')),
+      ...device.map((key, value) => MapEntry(key, '$value')),
     };
     final authorizationUrl = Uri.https(
       _apiHost,
@@ -892,7 +885,7 @@ class AuthService {
             'Accept': 'application/json',
             'Content-Type': 'application/json',
           },
-          body: jsonEncode({'code': code, ...oauthDevice}),
+          body: jsonEncode({'code': code, ...device}),
         )
         .timeout(const Duration(seconds: 25));
     return _saveApiSession(response);
@@ -934,7 +927,10 @@ class AuthService {
     return {
       'device_id': deviceId,
       'device_name': deviceName,
-      'platform': Platform.isWindows ? 'windows_desktop' : 'android_mobile',
+      // Hostinger currently validates this field against the existing mobile
+      // value. Keep this server-compatible for every auth request, including
+      // Windows email sign-in/sign-up and social OAuth.
+      'platform': 'android_mobile',
       'app_version': appVersion,
     };
   }
